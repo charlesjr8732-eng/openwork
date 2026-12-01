@@ -148,6 +148,11 @@ function externalResourceReferences(html: string): string[] {
     findings.push("<object>")
     pushTagReference("object", match[1] ?? "", "data")
   }
+  for (const match of markup.matchAll(/<meta\b([^>]*)>/gi)) {
+    const attributes = match[1] ?? ""
+    const httpEquiv = readAttribute(attributes, "http-equiv")?.trim().toLowerCase() ?? ""
+    if (httpEquiv === "refresh") findings.push("<meta http-equiv=refresh>")
+  }
   for (const match of markup.matchAll(/<link\b([^>]*)>/gi)) {
     const attributes = match[1] ?? ""
     const rel = readAttribute(attributes, "rel")?.toLowerCase() ?? ""
@@ -160,7 +165,10 @@ function externalResourceReferences(html: string): string[] {
       const value = (match[2] ?? "").trim()
       if (value && !value.startsWith("data:") && !value.startsWith("#")) findings.push("CSS url()")
     }
-    if (/@import\s+(?:url\()?\s*["']/i.test(css)) findings.push("CSS @import")
+    for (const match of css.matchAll(/@import\s+(?:url\(\s*)?(?:["']([^"']+)["']|([^;\s)]*))?/gi)) {
+      const value = (match[1] ?? match[2] ?? "").trim()
+      if (value && !value.startsWith("data:") && !value.startsWith("#")) findings.push("CSS @import")
+    }
   }
   if (/<base\b/i.test(markup)) findings.push("<base>")
   if (/<meta\b[^>]*http-equiv\s*=\s*["']?content-security-policy/i.test(markup)) findings.push("embedded CSP")
