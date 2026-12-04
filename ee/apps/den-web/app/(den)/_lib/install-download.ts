@@ -26,9 +26,9 @@ export function cloudInstallerFileName(platform: InstallPlatform | null, version
 
 export function buildInstallDownloadHref(apiUrl: string, platform: InstallPlatform, token: string) {
   const url = new URL(apiUrl);
-  const basePath = url.pathname.replace(/\/+$/, "");
+  const basePath = url.pathname.replace(/\/+$/, "") || "";
   url.pathname = `${basePath}/v1/install/${platform}`;
-  url.search = `?token=${encodeURIComponent(token)}`;
+  url.search = `token=${encodeURIComponent(token)}`;
   url.hash = "";
   return url.toString();
 }
