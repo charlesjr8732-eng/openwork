@@ -146,8 +146,12 @@ export const getGithubData = async () => {
   const releaseUrl = pick?.html_url || FALLBACK_RELEASE;
   const windowsAssets = windowsPick ? publicAssets(windowsPick.assets) : assets;
   const windowsReleaseUrl = windowsPick?.html_url || releaseUrl;
-  const dmg = selectAsset(assets, [".dmg"], ["openwork-mac-"]);
-  const exe = selectAsset(windowsAssets, [".exe"], ["openwork-win-"]);
+  const dmg =
+    selectAsset(assets, [".dmg"], ["mac-arm64"]) ||
+    selectAsset(assets, [".dmg"], ["openwork-mac-"]);
+  const exe =
+    selectAsset(windowsAssets, [".exe"], ["win-x64"]) ||
+    selectAsset(windowsAssets, [".exe"], ["openwork-win-"]);
   const macosApple = selectAsset(assets, [".dmg"], ["mac-arm64"]);
   const macosIntel = selectAsset(assets, [".dmg"], ["mac-x64"]);
   const windowsX64 =
