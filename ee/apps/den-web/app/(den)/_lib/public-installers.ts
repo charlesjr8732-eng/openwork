@@ -59,7 +59,12 @@ export async function getPublicInstallers(): Promise<{
     const release = (await response.json()) as Release;
     const assets = Array.isArray(release.assets) ? release.assets : [];
     const releaseUrl = release.html_url || FALLBACK_RELEASE;
-    const dmg = selectAsset(assets, [".dmg"], ["openwork-mac-"]);
+    const dmg =
+      selectAsset(assets, [".dmg"], ["mac-arm64"]) ||
+      selectAsset(assets, [".dmg"], ["openwork-mac-"]);
+    const windowsX64 =
+      selectAsset(assets, [".exe"], ["win-x64"]) ||
+      selectAsset(assets, [".exe"], ["openwork-win-"]);
     return {
       releaseTag: typeof release.tag_name === "string" ? release.tag_name : "",
       installers: {
@@ -68,7 +73,7 @@ export async function getPublicInstallers(): Promise<{
           intel: selectAsset(assets, [".dmg"], ["mac-x64"])?.browser_download_url || dmg?.browser_download_url || releaseUrl,
         },
         windows: {
-          x64: selectAsset(assets, [".exe"], ["win-x64"])?.browser_download_url || releaseUrl,
+          x64: windowsX64?.browser_download_url || releaseUrl,
           arm64: selectAsset(assets, [".exe"], ["win-arm64"])?.browser_download_url || releaseUrl,
         },
         linux: {

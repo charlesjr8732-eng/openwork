@@ -118,6 +118,24 @@ describe("getGithubData", () => {
     expect(data.releaseTag).toBe(releaseTag);
   });
 
+  test("prefers x64 windows and arm64 mac downloads when multiple desktop variants exist", async () => {
+    const macArm64 = asset("openwork-mac-arm64-0.17.38.dmg");
+    const macX64 = asset("openwork-mac-x64-0.17.38.dmg");
+    const winArm64 = asset("openwork-win-arm64-0.17.38.exe");
+    const winX64 = asset("openwork-win-x64-0.17.38.exe");
+    const release = releaseWithAssets([winArm64, winX64, macArm64, macX64]);
+
+    installGithubFetch({ latestRelease: release, releases: [release] });
+
+    const data = await getGithubData();
+
+    expect(data.downloads.macos).toBe(macArm64.browser_download_url);
+    expect(data.downloads.windows).toBe(winX64.browser_download_url);
+    expect(data.installers.macos.appleSilicon).toBe(macArm64.browser_download_url);
+    expect(data.installers.windows.x64).toBe(winX64.browser_download_url);
+    expect(data.installers.windows.arm64).toBe(winArm64.browser_download_url);
+  });
+
   test("falls back to release pages when a release contains only installer assets", async () => {
     const release = releaseWithAssets([
       asset("OpenWork-Installer-mac-arm64.dmg"),
